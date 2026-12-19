@@ -53,3 +53,7 @@ TW_INCLUDE_FASTBOOTD := true
 TW_INCLUDE_RESETPROP := true
 TW_INCLUDE_REPACKTOOLS := true
 TW_DEVICE_VERSION := blue-bringup-v1
+
+# Hindari bentrok symlink root/vendor vs direktori recovery/root/vendor saat rsync
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+TARGET_COPY_OUT_VENDOR := vendor
