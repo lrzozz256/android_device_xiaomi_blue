@@ -48,6 +48,8 @@ jobs:
           mkdir -p twrp/device/xiaomi
           cp -r device_src twrp/device/xiaomi/blue
           rm -rf twrp/device/xiaomi/blue/.git twrp/device/xiaomi/blue/.github
+          mkdir -p twrp/device/xiaomi/blue/prebuilt
+          dd if=/dev/zero of=twrp/device/xiaomi/blue/prebuilt/kernel bs=4096 count=1
 
       - name: Build Recovery Ramdisk
         run: |
@@ -58,11 +60,12 @@ jobs:
           export LC_ALL=C
           set -e
           lunch twrp_blue-eng
-          mka -j$(nproc) out/target/product/blue/ramdisk-recovery.img
+          mka -j$(nproc) recoveryimage
 
       - name: Extract Raw recovery.cpio
         run: |
           mkdir -p out_artifact
+          ls -lh twrp/out/target/product/blue/
           IMG="twrp/out/target/product/blue/ramdisk-recovery.img"
           file "$IMG"
           if file "$IMG" | grep -qi "gzip"; then

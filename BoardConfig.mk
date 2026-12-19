@@ -14,7 +14,8 @@ TARGET_CPU_VARIANT_RUNTIME := cortex-a53
 
 # Boot / Recovery (v2 hanya untuk build ramdisk; repack akhir tetap v4 di vendor_boot_a)
 TARGET_NO_BOOTLOADER := true
-TARGET_NO_KERNEL := true
+TARGET_NO_KERNEL := false
+TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
 BOARD_BOOT_HEADER_VERSION := 2
 BOARD_KERNEL_PAGESIZE := 4096
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67108864
