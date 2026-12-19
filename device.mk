@@ -10,8 +10,7 @@ AB_OTA_PARTITIONS += \
     vendor \
     product \
     vendor_dlkm \
-    odm_dlkm \
-    system_dlkm
+    odm_dlkm
 
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 ENABLE_VIRTUAL_AB := false

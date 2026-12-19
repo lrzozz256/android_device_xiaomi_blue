@@ -25,7 +25,7 @@ BOARD_SUPER_PARTITION_SIZE := 4563402752
 BOARD_SUPER_PARTITION_GROUPS := xiaomi_dynamic_partitions
 BOARD_XIAOMI_DYNAMIC_PARTITIONS_SIZE := 4559208448
 BOARD_XIAOMI_DYNAMIC_PARTITIONS_PARTITION_LIST := \
-    system system_ext vendor product vendor_dlkm odm_dlkm system_dlkm
+    system system_ext vendor product vendor_dlkm odm_dlkm
 
 # Filesystems & Metadata
 BOARD_USES_METADATA_PARTITION := true
