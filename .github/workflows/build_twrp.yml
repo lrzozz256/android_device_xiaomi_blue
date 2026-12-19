@@ -1,0 +1,81 @@
+name: Build TWRP Ramdisk (Redmi A3 blue)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Maximize Free Disk Space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo docker image prune --all --force || true
+          df -h
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential ccache curl flex g++-multilib gcc-multilib \
+            git git-lfs gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev \
+            lib32z1-dev libelf-dev liblz4-tool libncurses5 libncurses5-dev \
+            libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync \
+            schedtool squashfs-tools xsltproc zip zlib1g-dev python3 python-is-python3
+
+      - name: Checkout Device Tree
+        uses: actions/checkout@v4
+        with:
+          path: device_src
+
+      - name: Setup Repo Tool & Git Config
+        run: |
+          mkdir -p ~/.local/bin
+          curl -s https://storage.googleapis.com/git-repo-downloads/repo -o ~/.local/bin/repo
+          chmod a+x ~/.local/bin/repo
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          git config --global user.name "builder"
+          git config --global user.email "builder@local"
+
+      - name: Sync TWRP 12.1 Minimal Manifest
+        run: |
+          mkdir -p twrp && cd twrp
+          repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-12.1
+          repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune --force-sync -j$(nproc)
+
+      - name: Place Device Tree
+        run: |
+          mkdir -p twrp/device/xiaomi
+          cp -r device_src twrp/device/xiaomi/blue
+          rm -rf twrp/device/xiaomi/blue/.git twrp/device/xiaomi/blue/.github
+
+      - name: Build Recovery Ramdisk
+        run: |
+          cd twrp
+          set +e
+          source build/envsetup.sh
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          set -e
+          lunch twrp_blue-eng
+          mka -j$(nproc) out/target/product/blue/ramdisk-recovery.img
+
+      - name: Extract Raw recovery.cpio
+        run: |
+          mkdir -p out_artifact
+          IMG="twrp/out/target/product/blue/ramdisk-recovery.img"
+          file "$IMG"
+          if file "$IMG" | grep -qi "gzip"; then
+            gzip -dc "$IMG" > out_artifact/recovery.cpio
+          elif file "$IMG" | grep -qi "lz4"; then
+            lz4 -dc "$IMG" > out_artifact/recovery.cpio
+          else
+            cp "$IMG" out_artifact/recovery.cpio
+          fi
+          ls -lh out_artifact/recovery.cpio
+
+      - name: Upload recovery.cpio Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: twrp-blue-recovery-cpio
+          path: out_artifact/recovery.cpio
