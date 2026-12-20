@@ -36,7 +36,7 @@ RECOVERY_SDCARD_ON_DATA := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/system/etc/recovery.fstab
 TARGET_OTA_ASSERT_DEVICE := blue,blue_id
 
-# Display & Backlight (/sys/class/leds/lcd-backlight)
+# Display, Backlight & Thermal
 TARGET_SCREEN_WIDTH := 720
 TARGET_SCREEN_HEIGHT := 1650
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
@@ -45,14 +45,20 @@ TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
 TW_MAX_BRIGHTNESS := 2047
 TW_DEFAULT_BRIGHTNESS := 1024
 TW_SCREEN_BLANK_ON_BOOT := false
+TW_CUSTOM_CPU_TEMP_PATH := "/tmp/cpu_temp"
+TW_NO_HAPTICS := true
 
-# TWRP Features (dekripsi FBE dimatikan dulu untuk bring-up awal)
+# USB ConfigFS (fix ADB Sideload & MTP)
+TW_EXCLUDE_DEFAULT_USB_INIT := true
+TW_NO_LEGACY_PROPS := true
+
+# TWRP Features
 TW_USE_TOOLBOX := true
 TW_HAS_MTP := true
 TW_INCLUDE_FASTBOOTD := true
 TW_INCLUDE_RESETPROP := true
 TW_INCLUDE_REPACKTOOLS := true
-TW_DEVICE_VERSION := blue-bringup-v1
+TW_DEVICE_VERSION := blue-bringup-v2
 
 # Hindari bentrok symlink root/vendor vs direktori recovery/root/vendor saat rsync
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4

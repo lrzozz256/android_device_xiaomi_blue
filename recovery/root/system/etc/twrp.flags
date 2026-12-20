@@ -7,6 +7,10 @@
 /vbmeta_vendor  emmc    /dev/block/by-name/vbmeta_vendor  flags=display="VBMeta Vendor";slotselect;backup=1;flashimg=1
 /logo           emmc    /dev/block/by-name/logo           flags=display="Logo Splash";slotselect;backup=1;flashimg=1
 
+# BCB & Bootloader Control
+/misc           emmc    /dev/block/by-name/misc           flags=display="Misc"
+/para           emmc    /dev/block/by-name/para           flags=display="Para"
+
 # Backup Penting Non-A/B (IMEI / Kalibrasi)
 /nvram          emmc    /dev/block/by-name/nvram          flags=display="NVRAM";backup=1
 /nvdata         ext4    /dev/block/by-name/nvdata         flags=display="NVDATA";backup=1
